@@ -1,0 +1,429 @@
+/* General Reset & Base Styles (from :root, html, body) */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --blood:      #8B0000;
+  --embers:     #C0392B;
+  --gold:       #B8860B;
+  --gold-light: #DAA520;
+  --ash:        #D4CFC8;
+  --dark:       #0D0B09;
+  --dark2:      #1A1410;
+  --dark3:      #251E17;
+  --stone:      #3A3028;
+  --muted:      #9a8a7a;
+  --ash:        #D4CFC8;
+  --dim:        #7a6a60;
+}
+
+html { scroll-behavior: smooth; } /* Only in index.html, moved here for completeness */
+
+body {
+  background: var(--dark);
+  color: var(--ash);
+  font-family: 'Cinzel', serif;
+  overflow-x: hidden;
+}
+
+/* ─────────── NAV ─────────── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem;
+  background: linear-gradient(to bottom, rgba(13,11,9,0.95), transparent);
+  backdrop-filter: blur(4px);
+  transition: background 0.3s ease, border-bottom 0.3s ease;
+}
+
+.nav-scrolled {
+  background: var(--dark2) !important;
+  border-bottom: 1px solid var(--stone);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+.nav-toggle { display: none; }
+.nav-toggle-label {
+  display: block;
+  cursor: pointer;
+  padding: 10px;
+  z-index: 110;
+  order: 1;
+}
+.nav-toggle-label span, .nav-toggle-label span::before, .nav-toggle-label span::after {
+  display: block;
+  background: var(--gold);
+  height: 2px;
+  width: 25px;
+  position: relative;
+  transition: all 0.3s ease-in-out;
+}
+.nav-toggle-label span::before { content: ''; position: absolute; top: 8px; }
+.nav-toggle-label span::after { content: ''; position: absolute; bottom: 8px; }
+
+.nav-logo {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 26px;
+  color: var(--gold);
+  letter-spacing: 0.15em;
+  text-decoration: none;
+  order: 2;
+}
+
+.nav-links {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: var(--dark2);
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-20px);
+  transform-origin: top;
+  max-height: calc(100dvh - 60px); 
+  display: flex;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease, visibility 0.4s;
+  z-index: 99;
+  border-bottom: 2px solid var(--gold);
+  list-style: none;
+}
+
+.nav-links li { border-bottom: 1px solid var(--stone); width: 100%; text-align: center; }
+
+.nav-links a {
+  display: block;
+  padding: 1.5rem;
+  font-size: 14px;
+  letter-spacing: 0.3em;
+  color: #6a5a50; /* Changed from variable to specific hex for consistency with existing files */
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: color 0.3s;
+}
+
+.nav-links a:hover { color: var(--gold); }
+
+/* Glitch no Logo durante a Fúria */
+body.rage-active .nav-logo {
+  color: #fff !important; /* Texto branco para o brilho ser mais visível */
+  /* Combina o glitch original com um brilho vermelho pulsante */
+  text-shadow: 2px 0 #fff, -2px 0 #8B0000, 0 0 10px #ff0000, 0 0 20px #ff4500;
+  animation: logoShake 0.1s infinite, logoGlowPulse 1.5s infinite alternate;
+}
+
+.nav-omega {
+  font-size: 22px;
+  color: var(--blood);
+  font-family: serif;
+  order: 3;
+}
+
+.nav-toggle:checked ~ .nav-links { 
+  transform: translateY(0); 
+  opacity: 1; 
+  visibility: visible; 
+  pointer-events: all;
+}
+.nav-toggle:checked ~ .nav-toggle-label span { background: transparent; }
+.nav-toggle:checked ~ .nav-toggle-label span::before { transform: rotate(45deg); top: 0; }
+.nav-toggle:checked ~ .nav-toggle-label span::after { transform: rotate(-45deg); bottom: 0; }
+
+/* Estilo para destaque da Loja e Página Ativa */
+.nav-links a.active { 
+  color: var(--gold) !important; 
+  font-weight: bold;
+  border-left: 3px solid var(--blood);
+}
+.nav-loja-highlight { color: var(--gold) !important; font-weight: bold; }
+
+/* Garantir que o nav não quebre o layout antes de carregar */
+nav { min-height: 60px; }
+
+/* Classe para travar o fundo */
+body.no-scroll { 
+  overflow: hidden !important;
+  /* O position fixed é essencial para travar o scroll no iPhone */
+  position: fixed !important;
+  height: 100% !important;
+  width: 100%;
+  touch-action: none; /* Bloqueia toques no fundo */
+}
+
+/* ─────────── FOOTER UNIFICADO ─────────── */
+footer {
+  text-align: center;
+  padding: 4rem 2rem 3rem;
+  border-top: 1px solid #1a1510;
+  position: relative;
+  overflow: hidden;
+  background: var(--dark);
+}
+
+.footer-omega {
+  font-size: 48px;
+  color: var(--blood);
+  opacity: 0.4;
+  font-family: serif;
+  margin-bottom: 1.2rem;
+  filter: drop-shadow(0 0 12px rgba(139,0,0,0.4));
+}
+
+.footer-tagline {
+  font-family: 'IM Fell English', serif;
+  font-style: italic;
+  font-size: 16px;
+  color: var(--dim);
+  margin-bottom: 1.5rem;
+}
+
+.footer-text {
+  font-size: 10px;
+  letter-spacing: 0.4em;
+  color: #3a3028;
+  text-transform: uppercase;
+}
+
+/* ─────────── SEGREDOS E EASTER EGGS ─────────── */
+.rune-container {
+  position: fixed;
+  bottom: 15px;
+  right: 15px;
+  z-index: 1000;
+  display: flex;
+  pointer-events: none; /* Evita que o container bloqueie cliques em outros elementos */
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.hidden-rune {
+  font-family: serif;
+  font-size: 14px;
+  color: var(--blood);
+  opacity: 0.1;
+  transition: all 0.5s ease;
+  pointer-events: auto; /* Habilita o clique apenas na runa em si */
+  user-select: none;
+}
+
+.hidden-rune:hover { 
+  opacity: 1; 
+  color: var(--gold-light);
+  text-shadow: 0 0 15px var(--gold);
+  transform: scale(1.3) rotate(5deg);
+}
+
+.rune-counter {
+  font-family: 'Cinzel', serif;
+  font-size: 10px;
+  color: var(--gold);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  letter-spacing: 1px;
+}
+
+.rune-container:hover .rune-counter {
+  opacity: 0.8;
+}
+
+.hidden-rune.all-found {
+  color: var(--gold) !important;
+  opacity: 1 !important;
+  text-shadow: 0 0 10px var(--gold-light);
+  transition: all 1s ease;
+}
+
+/* Efeito visual para o Código Secreto (Rage Mode) */
+body.rage-active {
+  filter: saturate(7) contrast(1.8) brightness(0.5); /* Mais escuro e saturado */
+  transition: filter 0.2s ease-in-out;
+}
+body.rage-active::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: 
+    /* Efeito de sangue escorrendo (padrão de gotas) */
+    linear-gradient(
+      180deg,
+      rgba(139, 0, 0, 0.8) 0%,
+      rgba(139, 0, 0, 0) 15%,
+      rgba(139, 0, 0, 0.9) 35%,
+      rgba(139, 0, 0, 0) 50%,
+      rgba(139, 0, 0, 1) 75%,
+      rgba(139, 0, 0, 0) 90%
+    ),
+    /* Vinheta de fúria intensa */
+    radial-gradient(circle, transparent 25%, rgba(139, 0, 0, 0.7) 65%, rgba(0, 0, 0, 1) 100%); /* Vinheta mais escura e centralizada */
+  
+  background-size: 60px 200vh, auto;
+  background-position: 0% -100vh, center center;
+  background-repeat: repeat-x, no-repeat;
+  
+  box-shadow: inset 0 0 400px rgba(0, 0, 0, 1), inset 0 0 150px rgba(139, 0, 0, 0.8); /* Sombra interna mais forte */
+  pointer-events: none;
+  z-index: 9999;
+  animation: pulseRage 1s infinite alternate, bloodDrip 8s linear infinite;
+}
+
+/* Brilho intenso nas brasas durante a fúria */
+body.rage-active .spark {
+  background: #ff0000 !important;
+  box-shadow: 0 0 12px #ff0000, 0 0 20px #ff4500;
+  filter: brightness(2) saturate(2);
+  animation-duration: 0.7s !important; /* Velocidade extrema */
+  transform: scale(1.5); /* Brasas levemente maiores */
+  translate: calc((var(--mouse-x, 50%) - 50%) * 0.5) 0; /* Desvio em direção ao mouse */
+  transition: translate 0.6s ease-out; /* Movimento fluído */
+}
+
+/* Flash de ativação */
+.rage-flash {
+  position: fixed;
+  inset: 0;
+  background: white;
+  z-index: 10000;
+  pointer-events: none;
+  animation: flashOut 0.5s forwards;
+}
+
+/* Efeito de Suspense para a Runa (8/9) */
+@keyframes runeShake {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(1px, -1px) rotate(1deg); }
+  50% { transform: translate(-1px, 1px) rotate(-1deg); }
+  75% { transform: translate(1px, 1px) rotate(1deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+.rune-suspense {
+  animation: runeShake 0.2s infinite;
+  color: var(--gold-light) !important;
+  opacity: 0.5 !important;
+  filter: drop-shadow(0 0 8px var(--gold));
+  transition: all 0.3s ease;
+}
+
+/* Sistema de Alerta Rúnico Customizado */
+.runic-alert-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3000;
+  transition: opacity 0.3s ease;
+  animation: fadeIn 0.3s ease;
+}
+
+.runic-alert-content {
+  background: var(--dark2);
+  border: 2px solid var(--gold);
+  padding: 2.5rem;
+  max-width: 450px;
+  width: 90%;
+  text-align: center;
+  position: relative;
+  box-shadow: 0 0 40px rgba(139, 0, 0, 0.4), inset 0 0 20px rgba(0, 0, 0, 0.8);
+  animation: runicSlide 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.runic-alert-title {
+  font-family: 'Cinzel Decorative', serif;
+  color: var(--gold-light);
+  font-size: 24px;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--stone);
+  padding-bottom: 0.5rem;
+  text-shadow: 0 0 10px var(--gold), 0 0 20px var(--gold-light);
+  animation: pulseRunicGlow 2s infinite alternate ease-in-out;
+}
+
+.runic-alert-text {
+  font-family: 'IM Fell English', serif;
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--ash);
+  margin-bottom: 1.5rem;
+}
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes runicSlide { from { opacity: 0; transform: scale(0.8) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+
+@keyframes bloodDrip {
+  0% { background-position: 0% -100vh, center center; }
+  100% { background-position: 0% 100vh, center center; }
+}
+
+@keyframes pulseRunicGlow {
+  0% { text-shadow: 0 0 10px var(--gold), 0 0 20px var(--gold-light); color: var(--gold-light); }
+  50% { text-shadow: 0 0 20px var(--gold), 0 0 40px var(--gold-light), 0 0 60px rgba(218, 165, 32, 0.5); color: #fff; }
+  100% { text-shadow: 0 0 10px var(--gold), 0 0 20px var(--gold-light); color: var(--gold-light); }
+}
+
+/* Efeito de impacto ao ativar a fúria */
+body.rage-impact {
+  animation: screenShake 0.4s ease-out;
+}
+
+/* Impacto pesado para o início da fúria */
+body.intense-shake {
+  animation: heavyImpact 0.5s cubic-bezier(.36,.07,.19,.97) both !important;
+}
+
+@keyframes heavyImpact {
+  0% { transform: scale(1); filter: brightness(1); }
+  15% { transform: scale(1.1) translate(-20px, -15px) rotate(-5deg); filter: brightness(2); }
+  30% { transform: scale(1.05) translate(25px, 10px) rotate(4deg); }
+  45% { transform: scale(1.03) translate(-20px, 15px) rotate(-4deg); }
+  60% { transform: scale(1.01) translate(15px, -10px) rotate(3deg); }
+  100% { transform: scale(1) translate(0, 0) rotate(0deg); filter: brightness(1); }
+}
+
+.rage-btn-container { text-align: center; margin-bottom: 2rem; }
+.rage-toggle { background: transparent; border: 2px solid var(--blood); color: var(--blood); padding: 10px 25px; font-family: 'Cinzel', serif; font-weight: bold; cursor: pointer; transition: 0.3s; letter-spacing: 2px; }
+.rage-toggle:hover { background: var(--blood); color: white; box-shadow: 0 0 20px var(--blood); }
+.reset-btn { border-color: var(--muted); color: var(--muted); margin-left: 10px; }
+.reset-btn:hover { background: var(--muted); color: var(--dark); box-shadow: 0 0 10px var(--muted); }
+.btn-cancel:hover { background: var(--muted) !important; color: var(--dark) !important; }
+/* Efeito de Fade Out para Reset */
+body.fade-out {
+  opacity: 0;
+  transition: opacity 1s ease-in-out;
+  pointer-events: none;
+}
+@keyframes pulseRage { from { opacity: 0.3; } to { opacity: 0.7; } }
+@keyframes logoShake {
+  0% { transform: translate(1px, 0); }
+  50% { transform: translate(-1px, 0); }
+  100% { transform: translate(0, 0); }
+}
+@keyframes logoGlowPulse {
+  0% { text-shadow: 2px 0 #fff, -2px 0 #8B0000, 0 0 10px #ff0000, 0 0 20px #ff4500; }
+  50% { text-shadow: -2px 2px #fff, 2px -2px #8B0000, 0 0 20px #ff0000, 0 0 40px #ff4500, 0 0 60px rgba(255, 0, 0, 0.5); }
+  100% { text-shadow: 2px 0 #fff, -2px 0 #8B0000, 0 0 10px #ff0000, 0 0 20px #ff4500; }
+}
+@keyframes flashOut {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes screenShake {
+  0% { transform: translate(1px, 1px) rotate(0deg); }
+  20% { transform: translate(-3px, 0px) rotate(1deg); }
+  40% { transform: translate(3px, 2px) rotate(-1deg); }
+  60% { transform: translate(-3px, 1px) rotate(0deg); }
+  80% { transform: translate(3px, -1px) rotate(1deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}

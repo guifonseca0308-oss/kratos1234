@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MÍMIR — God of War</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@400;600&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="fotos/omega.png" type="image/png" sizes="32x32">
+<style>
+  .hero {
+    min-height: 60vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at center, rgba(0, 150, 255, 0.1) 0%, transparent 70%), var(--dark);
+    border-bottom: 4px double var(--gold);
+    text-align: center;
+  }
+  .hero-title { font-family: 'Cinzel Decorative', serif; font-size: clamp(32px, 6vw, 64px); color: #fff; text-shadow: 0 0 20px rgba(0, 150, 255, 0.5); }
+  
+  .section { padding: 5rem 2rem; }
+  .section-inner { max-width: 1100px; margin: 0 auto; }
+
+  .mimir-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 2rem;
+  }
+
+  .mimir-card {
+    background: var(--dark2);
+    border: 1px solid var(--stone);
+    padding: 2rem;
+    border-top: 3px solid #0096ff;
+    transition: 0.3s;
+  }
+  .mimir-card:hover { border-color: var(--gold); transform: translateY(-5px); background: var(--dark3); }
+
+  .card-label { font-size: 10px; letter-spacing: 0.3em; color: #0096ff; text-transform: uppercase; margin-bottom: 1rem; display: block; }
+  .card-title { font-family: 'Cinzel Decorative', serif; font-size: 20px; color: var(--gold-light); margin-bottom: 1.5rem; }
+  
+  .quote-box {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: 18px;
+    color: var(--ash);
+    line-height: 1.6;
+    position: relative;
+    padding-left: 20px;
+    border-left: 2px solid var(--stone);
+  }
+
+  .tip-list { list-style: none; }
+  .tip-list li { 
+    margin-bottom: 1rem; 
+    font-family: 'Cinzel', serif; 
+    font-size: 14px; 
+    color: var(--muted);
+    display: flex;
+    gap: 10px;
+  }
+  .tip-list li::before { content: '◈'; color: #0096ff; }
+
+  .embers { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .spark { position: absolute; border-radius: 50%; animation: rise linear infinite; opacity: 0; }
+  @keyframes rise {
+    0% { transform: translateY(0) scale(1); opacity: 0; }
+    15% { opacity: 1; }
+    100% { transform: translateY(-100vh) translateX(var(--drift, 0px)) scale(0.2); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="embers" id="embers"></div>
+  <p style="letter-spacing: 0.5em; color: var(--gold); text-transform: uppercase; font-size: 12px; margin-bottom: 1rem;">O Sábio de Olhos de Bifrost</p>
+  <h1 class="hero-title">CONSELHOS DO MÍMIR</h1>
+</section>
+
+<div class="rage-btn-container">
+  <button class="rage-toggle" id="btnRage">L3 + R3: ATIVAR FÚRIA</button>
+  <button class="rage-toggle reset-btn" id="btnReset">RECOMEÇAR JORNADA</button>
+</div>
+
+<section class="section">
+  <div class="section-inner">
+    <div class="mimir-grid">
+      
+      <!-- Piadas e Falas Engraçadas -->
+      <div class="mimir-card">
+        <span class="card-label">Humor Nórdico</span>
+        <h2 class="card-title">Pérolas da Cabeça</h2>
+        <div class="quote-box">
+          "Kratos, você já pensou em apenas... não bater neles? Não? Bem, eu tinha que tentar."
+          <br><br>
+          "Baldur é invulnerável a todas as ameaças, físicas ou mágicas! ...Eu já disse isso antes, não disse?"
+        </div>
+      </div>
+
+      <!-- Dicas de Gameplay -->
+      <div class="mimir-card" style="border-top-color: var(--gold);">
+        <span class="card-label">Estratégia</span>
+        <h2 class="card-title">Dicas de Sobrevivência</h2>
+        <ul class="tip-list">
+          <li><strong>Atenção aos Flancos:</strong> "Atrás de você, irmão! Cuidado!" - Ouça meus avisos, eles salvam sua vida.</li>
+          <li><strong>Parry Perfeito:</strong> O tempo é tudo. Espere o brilho amarelo para quebrar a guarda do inimigo.</li>
+          <li><strong>Exploração:</strong> Se vir um corvo verde, arremesse o machado. Odin não precisa de mais olhos.</li>
+        </ul>
+      </div>
+
+      <!-- Curiosidades -->
+      <div class="mimir-card">
+        <span class="card-label">Lore & Segredos</span>
+        <h2 class="card-title">Você Sabia?</h2>
+        <p style="font-family: 'IM Fell English', serif; color: var(--muted); line-height: 1.6;">
+          Mímir não é originalmente dos Reinos Nórdicos. Ele veio de uma terra distante (sugerida como as Ilhas Britânicas) e seu nome real é Puck. Ele era um espírito brincalhão antes de se tornar o conselheiro de Odin.
+          <br><br>
+          Seus olhos foram substituídos por cristais de Bifrost pelos Gigantes, permitindo que ele viaje entre os reinos sem precisar de templos.
+        </p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-omega">Ω</div>
+  <p class="footer-tagline">"Histórias são como o hidromel, irmão. Melhor quando compartilhadas."</p>
+  <p class="footer-text">Kratos &nbsp;·&nbsp; God of War &nbsp;·&nbsp; Santa Monica Studio</p>
+</footer>
+
+<script>
+  const container = document.getElementById('embers');
+  const colors = ['#0096ff','#B8860B','#8B0000'];
+  for (let i = 0; i < 40; i++) {
+    const s = document.createElement('div');
+    s.className = 'spark';
+    const size = Math.random() * 3 + 1;
+    const dur  = (Math.random() * 5 + 3).toFixed(1);
+    const del  = (Math.random() * 5).toFixed(1);
+    const drift = ((Math.random() - 0.5) * 80).toFixed(0);
+    s.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${(Math.random() * 100).toFixed(1)}%;
+      bottom: 0; background:${colors[Math.floor(Math.random() * colors.length)]};
+      animation-duration:${dur}s; animation-delay:${del}s; --drift:${drift}px;
+    `;
+    container.appendChild(s);
+  }
+</script>
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIMULADOR DE BATALHA — God of War</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@400;600&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="fotos/omega.png" type="image/png" sizes="32x32">
+<style>
+  .hero {
+    min-height: 50vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at center, rgba(139,0,0,0.2) 0%, transparent 70%), var(--dark);
+    border-bottom: 4px double var(--gold);
+    text-align: center;
+  }
+  .hero-title { font-family: 'Cinzel Decorative', serif; font-size: clamp(32px, 6vw, 64px); color: #fff; text-shadow: 0 0 20px var(--blood); }
+
+  .simulator-container {
+    max-width: 1000px;
+    margin: 4rem auto;
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+    align-items: center;
+  }
+
+  .battle-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 2rem;
+    align-items: center;
+    width: 100%;
+  }
+
+  .fighter-card {
+    background: var(--dark2);
+    border: 2px solid var(--stone);
+    padding: 2rem;
+    text-align: center;
+    transition: 0.3s;
+  }
+  .fighter-card.active-fighter { border-color: var(--gold); box-shadow: 0 0 20px rgba(184, 134, 11, 0.2); }
+
+  .fighter-select {
+    width: 100%;
+    padding: 1rem;
+    background: var(--dark3);
+    border: 1px solid var(--stone);
+    color: var(--ash);
+    font-family: 'Cinzel', serif;
+    margin-top: 1rem;
+    cursor: pointer;
+  }
+
+  .vs-badge {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 48px;
+    color: var(--blood);
+    text-shadow: 0 0 15px var(--blood);
+  }
+
+  .battle-btn {
+    background: var(--blood);
+    color: #fff;
+    border: none;
+    padding: 1.2rem 3rem;
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 20px;
+    cursor: pointer;
+    transition: 0.3s;
+    letter-spacing: 2px;
+    border: 1px solid transparent;
+  }
+  .battle-btn:hover {
+    background: #a00000;
+    box-shadow: 0 0 30px var(--blood);
+    transform: scale(1.05);
+  }
+
+  #battle-result {
+    width: 100%;
+    padding: 2rem;
+    background: var(--dark2);
+    border-left: 4px solid var(--gold);
+    font-family: 'IM Fell English', serif;
+    font-size: 18px;
+    line-height: 1.6;
+    display: none;
+    animation: fadeIn 0.5s ease;
+  }
+
+  /* Estilos da Barra de Vida */
+  .health-bar-container {
+    width: 100%;
+    height: 12px;
+    background: #111;
+    border: 1px solid var(--stone);
+    margin: 1.5rem 0 0.5rem;
+    position: relative;
+    box-shadow: inset 0 0 5px #000;
+  }
+  .health-bar-fill {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--blood), #ff4500);
+    transition: width 1.5s cubic-bezier(0.1, 0.7, 0.1, 1);
+  }
+
+  .embers { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .spark { position: absolute; border-radius: 50%; animation: rise linear infinite; opacity: 0; }
+  @keyframes rise {
+    0% { transform: translateY(0) scale(1); opacity: 0; }
+    15% { opacity: 1; }
+    100% { transform: translateY(-100vh) translateX(var(--drift, 0px)) scale(0.2); opacity: 0; }
+  }
+
+  @media (max-width: 768px) {
+    .battle-grid { grid-template-columns: 1fr; }
+    .vs-badge { margin: 1rem 0; }
+  }
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="embers" id="embers"></div>
+  <p style="letter-spacing: 0.5em; color: var(--gold); text-transform: uppercase; font-size: 12px; margin-bottom: 1rem;">Confronto de Divindades</p>
+  <h1 class="hero-title">SIMULADOR DE BATALHA</h1>
+</section>
+
+<div class="simulator-container">
+  <div class="battle-grid">
+    <div class="fighter-card">
+      <h3 style="color: var(--gold-light)">ESCOLHA O PROTAGONISTA</h3>
+      <div class="health-bar-container">
+        <div id="kratos-health" class="health-bar-fill"></div>
+      </div>
+      <select id="kratos-select" class="fighter-select">
+        <option value="young">Kratos (Jovem / Era Grega)</option>
+        <option value="old">Kratos (Velho / Era Nórdica)</option>
+      </select>
+      <select id="weapon-select" class="fighter-select">
+        <option value="blades">Lâminas do Caos</option>
+        <option value="axe">Machado Leviatã</option>
+        <option value="spear">Lança Draupnir</option>
+        <option value="olympus">Lâmina do Olimpo</option>
+      </select>
+    </div>
+
+    <div class="vs-badge">VS</div>
+
+    <div class="fighter-card">
+      <h3 style="color: var(--gold-light)">ESCOLHA O OPONENTE</h3>
+      <div class="health-bar-container">
+        <div id="god-health" class="health-bar-fill"></div>
+      </div>
+      <select id="god-select" class="fighter-select">
+        <option value="zeus">Zeus (Rei do Olimpo)</option>
+        <option value="thor">Thor (Deus do Trovão)</option>
+        <option value="baldur">Baldur (O Invulnerável)</option>
+        <option value="odin">Odin (O Pai de Todos)</option>
+        <option value="ares">Ares (Ex-Deus da Guerra)</option>
+        <option value="hades">Hades (Rei do Submundo)</option>
+        <option value="poseidon">Poseidon (Deus dos Mares)</option>
+        <option value="heimdall">Heimdall (O Vigilante Aesir)</option>
+        <option value="sigrun">Sigrun (Rainha Valquíria)</option>
+        <option value="hermes">Hermes (Mensageiro Alado)</option>
+        <optgroup label="Criaturas Gigantes">
+          <option value="cronos">Cronos (Titã do Tempo)</option>
+          <option value="jormungandr">Jörmungandr (Serpente do Mundo)</option>
+          <option value="hydra">Hidra (Monstro de Lerna)</option>
+          <option value="garm">Garm (Cão de Helheim)</option>
+          <option value="nidhogg">Nidhogg (Dragão de Yggdrasil)</option>
+        </optgroup>
+      </select>
+    </div>
+  </div>
+
+  <div id="probability-display" style="font-family: 'Cinzel Decorative', serif; color: var(--gold-light); margin-bottom: 1rem; font-size: 1.2rem; text-shadow: 0 0 10px var(--blood);">
+    PROBABILIDADE DE VITÓRIA: <span id="win-pct" style="color: #fff;">--%</span>
+  </div>
+
+  <button class="battle-btn" id="start-battle">INICIAR CONFRONTO</button>
+
+  <div id="battle-result"></div>
+
+  <div id="achievements-section" style="margin-top: 3rem; width: 100%; display: none; border-top: 1px solid var(--stone); padding-top: 2rem;">
+    <h3 style="font-family: 'Cinzel Decorative', serif; color: var(--gold); text-align: center; margin-bottom: 2rem; letter-spacing: 2px;">HALL DOS IMORTAIS: VITÓRIAS IMPECÁVEIS</h3>
+    <div id="achievements-list" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;"></div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-omega">Ω</div>
+  <p class="footer-tagline">"O destino é o que fazemos dele."</p>
+  <p class="footer-text">Kratos &nbsp;·&nbsp; God of War &nbsp;·&nbsp; Santa Monica Studio</p>
+</footer>
+
+<script>
+  const container = document.getElementById('embers');
+  const colors = ['#8B0000','#B8860B','#FF4500'];
+  for (let i = 0; i < 40; i++) {
+    const s = document.createElement('div');
+    s.className = 'spark';
+    const size = Math.random() * 3 + 1;
+    const dur  = (Math.random() * 5 + 3).toFixed(1);
+    const del  = (Math.random() * 5).toFixed(1);
+    const drift = ((Math.random() - 0.5) * 80).toFixed(0);
+    s.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${(Math.random() * 100).toFixed(1)}%;
+      bottom: 0; background:${colors[Math.floor(Math.random() * colors.length)]};
+      animation-duration:${dur}s; animation-delay:${del}s; --drift:${drift}px;
+    `;
+    container.appendChild(s);
+  }
+</script>
+<script src="script.js"></script>
+<script>
+  // Lógica específica do simulador
+  const kratosSelect = document.getElementById('kratos-select');
+  const godSelect = document.getElementById('god-select');
+  const weaponSelect = document.getElementById('weapon-select');
+  const winPctSpan = document.getElementById('win-pct');
+  const achievementsSection = document.getElementById('achievements-section');
+  const achievementsList = document.getElementById('achievements-list');
+
+  const weaponNamesMap = { blades: "Lâminas do Caos", axe: "Machado Leviatã", spear: "Lança Draupnir", olympus: "Lâmina do Olimpo" };
+
+  function renderAchievements() {
+    const achievements = JSON.parse(localStorage.getItem('kratos_battle_achievements') || '[]');
+    if (achievements.length === 0) {
+      achievementsSection.style.display = 'none';
+      return;
+    }
+    achievementsSection.style.display = 'block';
+    achievementsList.innerHTML = achievements.map(a => `
+      <div class="fighter-card" style="padding: 1.5rem; border-color: var(--gold); position: relative; animation: fadeIn 0.5s ease;">
+        <div style="font-size: 9px; color: var(--gold); position: absolute; top: 8px; right: 10px; letter-spacing: 1px; opacity: 0.7;">${a.date}</div>
+        <div style="color: #fff; font-size: 14px; opacity: 0.8;">${a.kratos}</div>
+        <div style="color: var(--blood); font-weight: bold; margin: 8px 0; font-size: 11px; letter-spacing: 1px;">VITÓRIA IMPECÁVEL VS</div>
+        <div style="color: var(--gold-light); font-family: 'Cinzel Decorative', serif; font-size: 18px; text-shadow: 0 0 10px rgba(218, 165, 32, 0.3);">${a.god}</div>
+        <div style="font-size: 11px; color: var(--muted); margin-top: 12px; border-top: 1px solid #332211; padding-top: 8px; font-style: italic;">Empunhando ${a.weapon}</div>
+      </div>
+    `).join('');
+  }
+
+  function saveAchievement(kratos, god, weapon) {
+    const achievements = JSON.parse(localStorage.getItem('kratos_battle_achievements') || '[]');
+    const godName = document.querySelector(`#god-select option[value="${god}"]`)?.textContent.split('(')[0].trim() || god;
+    const id = `${kratos}_${god}_${weapon}`;
+    
+    if (!achievements.find(a => a.id === id)) {
+      achievements.push({
+        id,
+        kratos: kratos === 'young' ? 'Kratos Jovem' : 'Kratos Velho',
+        god: godName,
+        weapon: weaponNamesMap[weapon],
+        date: new Date().toLocaleDateString('pt-BR')
+      });
+      localStorage.setItem('kratos_battle_achievements', JSON.stringify(achievements));
+      renderAchievements();
+    }
+  }
+
+  function updateProbability() {
+    const kratos = kratosSelect.value;
+    const god = godSelect.value;
+    const weapon = weaponSelect.value;
+    
+    let baseProb = 65; // Kratos sempre tem vantagem base
+
+    // Bônus de Era
+    const greekGods = ['zeus', 'ares', 'hades', 'poseidon', 'hermes', 'cronos', 'hydra'];
+    const norseGods = ['thor', 'baldur', 'odin', 'heimdall', 'sigrun', 'jormungandr', 'garm', 'nidhogg'];
+
+    if (kratos === 'young' && greekGods.includes(god)) baseProb += 10;
+    if (kratos === 'old' && norseGods.includes(god)) baseProb += 10;
+
+    // Sinergia de Armas
+    if (weapon === 'olympus' && greekGods.includes(god)) baseProb += 20;
+    if (weapon === 'axe' && god === 'thor') baseProb += 15;
+    if (weapon === 'spear' && god === 'heimdall') baseProb += 25;
+    if (weapon === 'blades') baseProb += 5; // Versáteis
+
+    // Penalidades Narrativas (apenas para efeito visual)
+    if (kratos === 'old' && god === 'zeus') baseProb -= 5; 
+
+    // Limitar entre 5% e 99% (nada é garantido no destino)
+    const finalProb = Math.min(Math.max(baseProb, 5), 99);
+    winPctSpan.innerText = finalProb + '%';
+    
+    // Mudar cor baseado na chance
+    if (finalProb > 80) winPctSpan.style.color = "var(--gold-light)";
+    else if (finalProb > 50) winPctSpan.style.color = "#fff";
+    else winPctSpan.style.color = "var(--blood)";
+
+    return finalProb;
+  }
+
+  // Escutar mudanças nos seletores
+  [kratosSelect, godSelect, weaponSelect].forEach(el => {
+    el.addEventListener('change', updateProbability);
+  });
+
+  // Inicializar probabilidade
+  updateProbability();
+  renderAchievements();
+
+  document.getElementById('start-battle').addEventListener('click', () => {
+    const kratos = kratosSelect.value;
+    const god = godSelect.value;
+    const weapon = weaponSelect.value;
+    const resultArea = document.getElementById('battle-result');
+    const kratosHB = document.getElementById('kratos-health');
+    const godHB = document.getElementById('god-health');
+    const currentProb = updateProbability();
+
+    // Reset imediato das barras para 100% antes de iniciar nova animação
+    kratosHB.style.transition = 'none';
+    godHB.style.transition = 'none';
+    kratosHB.style.width = '100%';
+    godHB.style.width = '100%';
+
+    // Força o reflow para o navegador registrar o reset antes da animação
+    void kratosHB.offsetWidth;
+    
+    const outcomes = {
+      "young_zeus": "O ciclo de patricídio atinge seu ápice. Kratos Jovem, consumido pelas Chamas do Olimpo, ignora os raios de Zeus e o espanca até que o próprio céu da Grécia se torne escuridão total. VENCEDOR: KRATOS.",
+      "old_thor": "Trovão encontra Gelo. Em uma batalha que faz os Nove Reinos tremerem, Kratos utiliza a Lança Draupnir para sobrecarregar a força bruta de Thor. O espartano escolhe a misericórdia, mas sua supremacia é absoluta. VENCEDOR: KRATOS.",
+      "old_baldur": "A imunidade de Baldur cai diante do visco. Kratos, lutando para proteger seu filho, quebra o pescoço do deus invulnerável, encerrando o inverno de séculos. VENCEDOR: KRATOS.",
+      "young_ares": "O mestre cai perante o aprendiz. Kratos trespassa o peito de Ares com a Lâmina dos Deuses, tornando-se o novo Deus da Guerra. VENCEDOR: KRATOS.",
+      "old_odin": "A manipulação de Odin não funciona contra a disciplina de um general. Kratos e Atreus cercam o Pai de Todos; sua magia rúnica é insuficiente contra a fúria controlada de um pai. VENCEDOR: KRATOS.",
+      "young_hades": "Nem mesmo o governante dos mortos escapa. Kratos usa as próprias Garras de Hades para arrancar a alma do deus e absorvê-la. VENCEDOR: KRATOS.",
+      "young_poseidon": "A fúria dos mares encontra o ódio de Esparta. Kratos arranca o deus de sua carruagem de hipocampos e esmaga sua divindade contra as rochas, inundando o mundo grego. VENCEDOR: KRATOS.",
+      "old_heimdall": "A presciência de Heimdall falha contra a fúria controlada. Com a Lança Draupnir, Kratos sobrecarrega os sentidos do deus e encerra sua arrogância permanentemente. VENCEDOR: KRATOS.",
+      "old_sigrun": "O teste supremo de habilidade. Em uma dança mortal de aço e magia, Kratos demonstra por que é o verdadeiro Deus da Guerra, sobrepujando a Rainha Valquíria em um duelo de resistência pura. VENCEDOR: KRATOS.",
+      "young_hermes": "A velocidade divina não é páreo para a determinação de um vingador. Kratos captura o mensageiro e reclama as Botas de Hermes para sua ascensão ao topo do Olimpo. VENCEDOR: KRATOS.",
+      "young_cronos": "O Titã do Tempo, já enfraquecido, não resiste à fúria do Kratos Jovem. A Lâmina do Olimpo perfura seu corpo colossal, encerrando de vez o reinado dos Titãs. VENCEDOR: KRATOS.",
+      "old_jormungandr": "Em um confronto de proporções cósmicas, Kratos e a Serpente do Mundo se reconhecem como forças da natureza. Jörmungandr recua, respeitando o poder do Deus da Guerra Nórdico. VENCEDOR: KRATOS.",
+      "young_hydra": "A Hidra de Lerna, com suas múltiplas cabeças, é impalada no mastro do navio de Kratos. Nem mesmo a regeneração é páreo para a brutalidade espartana. VENCEDOR: KRATOS.",
+      "old_garm": "O cão de Helheim, Garm, é um desafio de força bruta. Kratos o subjuga com o Machado Leviatã, mostrando que nem mesmo as feras mais selvagens de Helheim podem detê-lo. VENCEDOR: KRATOS.",
+      "old_nidhogg": "O dragão que rói as raízes de Yggdrasil encontra seu fim. Kratos, com a ajuda de Freya, arranca as presas de Nidhogg, garantindo a estabilidade dos Nove Reinos. VENCEDOR: KRATOS."
+    };
+
+    const key = `${kratos}_${god}`;
+    let resultText = outcomes[key] || "Após um confronto titânico que devastaria qualquer reino, o Fantasma de Esparta prevalece. Sua vontade de sobreviver e proteger supera qualquer divindade. VENCEDOR: KRATOS.";
+    
+    // Adiciona menção à arma no resultado
+    const weaponNames = { blades: "Lâminas do Caos", axe: "Machado Leviatã", spear: "Lança Draupnir", olympus: "Lâmina do Olimpo" };
+    resultText += `\n\nA vitória foi selada utilizando o poder da ${weaponNames[weapon]}.`;
+
+    // Sistema de Crítico: Se a probabilidade for maior que 90%, Kratos termina com 100% de vida
+    if (currentProb > 90) {
+      resultText += "\n\n🎯 GOLPE CRÍTICO! Uma vitória absoluta e impecável.";
+    }
+
+    // Inicia a animação de descida da vida
+    setTimeout(() => {
+      kratosHB.style.transition = 'width 1.5s cubic-bezier(0.1, 0.7, 0.1, 1)';
+      godHB.style.transition = 'width 1.5s cubic-bezier(0.1, 0.7, 0.1, 1)';
+      
+      godHB.style.width = '0%'; // O oponente sempre cai
+      
+      // Kratos termina com vida proporcional à probabilidade calculada
+      const remainingHealth = currentProb > 90 ? 100 : Math.min(Math.max((currentProb * 0.8) + (Math.random() * 15), 5), 100);
+
+      // Sistema de Conquistas: Salva no localStorage se for vitória impecável
+      if (remainingHealth === 100) {
+        saveAchievement(kratos, god, weapon);
+      }
+
+      kratosHB.style.width = remainingHealth + '%';
+    }, 50);
+
+    resultArea.innerHTML = `<h2 style="color: var(--gold); margin-bottom: 1rem;">O Resultado do Destino:</h2><p>${resultText}</p>`;
+    resultArea.style.display = 'block';
+    
+    // Dispara efeito de tremor do script.js se existir
+    if (typeof triggerRageEffect === 'function') triggerRageEffect();
+  });
+</script>
+</body>
+</html>
